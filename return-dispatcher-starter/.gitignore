@@ -12,3 +12,7 @@ __pycache__/
 data/runtime/
 logs/
 *.log
+.tools/
+*.sqlite3-*
+*.sqlite-*
+*.db-*

@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent response: successful analysis or processing error",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "uniqueItems": true
+    },
+    "success": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "route",
+        "rationale",
+        "facts",
+        "applied_rules",
+        "missing_information",
+        "questions",
+        "uncertainties",
+        "escalation_reason",
+        "related_history",
+        "customer_draft_md",
+        "manager_draft_md"
+      ],
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/text"
+        },
+        "route": {
+          "enum": [
+            "RECOMMEND_APPROVE",
+            "RECOMMEND_DENY",
+            "NEED_MORE_INFORMATION",
+            "MANUAL_REVIEW",
+            "DUPLICATE_OR_PROCESSED"
+          ]
+        },
+        "rationale": {
+          "$ref": "#/$defs/text"
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "sources"
+            ],
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^/(case|order|return_history|computed_facts)(/[^/]+)*$"
+                }
+              }
+            }
+          }
+        },
+        "applied_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "explanation"
+            ],
+            "properties": {
+              "rule_id": {
+                "enum": [
+                  "P-1",
+                  "P-2",
+                  "P-3",
+                  "P-4",
+                  "P-5",
+                  "P-6",
+                  "C-1",
+                  "C-2",
+                  "C-3",
+                  "C-4",
+                  "C-5",
+                  "C-6"
+                ]
+              },
+              "explanation": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "missing_information": {
+          "$ref": "#/$defs/texts"
+        },
+        "questions": {
+          "$ref": "#/$defs/texts"
+        },
+        "uncertainties": {
+          "$ref": "#/$defs/texts"
+        },
+        "escalation_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "record_id",
+              "explanation"
+            ],
+            "properties": {
+              "record_id": {
+                "$ref": "#/$defs/text"
+              },
+              "explanation": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "customer_draft_md": {
+          "$ref": "#/$defs/text"
+        },
+        "manager_draft_md": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "NEED_MORE_INFORMATION"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "missing_information": {
+                "minItems": 1
+              },
+              "questions": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "questions": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "MANUAL_REVIEW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "escalation_reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "escalation_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "DUPLICATE_OR_PROCESSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "related_history": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "RECOMMEND_APPROVE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "missing_information": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "error"
+      ],
+      "properties": {
+        "case_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "INVALID_INPUT",
+                "ANALYSIS_FAILED"
+              ]
+            },
+            "message": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/success"
+    },
+    {
+      "$ref": "#/$defs/failure"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обращения · Клевер Маркет</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body data-development="{{ 'true' if development else 'false' }}">
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">К</span>Клевер Маркет</div>
+    <span class="workspace-label">Рабочее место менеджера</span>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div><p class="eyebrow">Возвраты</p><h1>Обращения покупателей</h1></div>
+      <p class="page-description">Выберите обращение, чтобы изучить письмо, заказ и историю.</p>
+    </div>
+    <div class="workspace">
+      <aside class="queue-panel" aria-labelledby="queue-title">
+        <div class="panel-heading"><h2 id="queue-title">Очередь обращений</h2><span id="case-count" class="count">—</span></div>
+        <p id="queue-message" class="message" role="status">Загрузка обращений…</p>
+        <nav id="case-list" aria-label="Выбор обращения"></nav>
+      </aside>
+      <section id="case-card" class="case-panel" aria-label="Карточка обращения" aria-busy="false">
+        <p class="empty-state" role="status">Выберите обращение из очереди.</p>
+      </section>
+    </div>
+  </main>
+  <noscript><p class="message">Для просмотра очереди и карточек включите JavaScript в браузере.</p></noscript>
+</body>
+</html>
